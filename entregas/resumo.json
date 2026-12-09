@@ -1,0 +1,42 @@
+{
+  "historico": {
+    "resumo": {
+      "fechados": 1800,
+      "ganhos": 699,
+      "taxa_de_ganho": 0.3883333333333333,
+      "com_desconto_nos_ganhos": 0.6337625178826896,
+      "cedido_ano": 630594.0,
+      "lista_ano": 16555080.0,
+      "desconto_max_item": 0.15
+    },
+    "efeito": {
+      "coef": -0.9100492738352383,
+      "ic": [
+        -3.05678434256453,
+        1.2366857948940533
+      ],
+      "p": 0.40604548475464475,
+      "razao_10pp": 0.9130132121219238,
+      "razao_10pp_ic": [
+        0.73662345424386,
+        1.1316407598843994
+      ]
+    }
+  },
+  "simulacao": {
+    "verdade": {
+      "Grande": 0.0,
+      "Médio": 0.13,
+      "PME": 0.23
+    },
+    "verdade_no_ic": {
+      "Grande": true,
+      "Médio": true,
+      "PME": true
+    },
+    "acima_de_15": 1473,
+    "ganho_ano_recomendado": 1231885.4914651643,
+    "ganho_ano_teto_15": 946654.4613872692,
+    "margem_ano_atual": 25331452.617044784
+  }
+}
