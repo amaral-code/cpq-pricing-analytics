@@ -1,4 +1,4 @@
-"""python -m cpq relatorio | historico | simulacao"""
+"""python -m cpq relatorio | historico | simulacao | crm"""
 import json
 import sys
 from pathlib import Path
@@ -54,6 +54,9 @@ def main(args: list[str]):
         out["historico"] = historico()
     if cmd in ("relatorio", "simulacao"):
         out["simulacao"] = simulacao()
+    if cmd == "crm":
+        from . import crm
+        out["crm"] = crm.carregar(args[1] if len(args) > 1 else "novatech")
     texto = json.dumps(out, ensure_ascii=False, indent=2, default=float)
     (ENTREGAS / "resumo.json").write_text(texto + "\n", encoding="utf-8") if cmd == "relatorio" else None
     print(texto)
