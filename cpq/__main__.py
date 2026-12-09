@@ -45,6 +45,17 @@ def simulacao():
             "margem_ano_atual": float(p["margem_ano_atual"].sum())}
 
 
+def _arredondar(x):
+    """6 casas: o 16º dígito muda entre Windows e Linux e não diz nada."""
+    if isinstance(x, float):
+        return round(x, 6)
+    if isinstance(x, dict):
+        return {k: _arredondar(v) for k, v in x.items()}
+    if isinstance(x, list | tuple):
+        return [_arredondar(v) for v in x]
+    return x
+
+
 def main(args: list[str]):
     ENTREGAS.mkdir(exist_ok=True)
     IMAGENS.mkdir(exist_ok=True)
@@ -57,7 +68,7 @@ def main(args: list[str]):
     if cmd == "crm":
         from . import crm
         out["crm"] = crm.carregar(args[1] if len(args) > 1 else "novatech")
-    texto = json.dumps(out, ensure_ascii=False, indent=2, default=float)
+    texto = json.dumps(_arredondar(out), ensure_ascii=False, indent=2, default=float)
     (ENTREGAS / "resumo.json").write_text(texto + "\n", encoding="utf-8") if cmd == "relatorio" else None
     print(texto)
 
