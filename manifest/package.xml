@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Peças do projeto 30. O aprovador é o usuário do diretor comercial da org NovaTech (projeto 02). -->
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>Quote</members>
+        <name>Settings</name>
+    </types>
+    <types>
+        <members>Quote.Desconto_Aprovado_Ate__c</members>
+        <members>Quote.Desconto_Maximo__c</members>
+        <name>CustomField</name>
+    </types>
+    <types>
+        <members>Quote.Desconto_Acima_de_15_Sem_Aprovacao</members>
+        <name>ValidationRule</name>
+    </types>
+    <types>
+        <members>Quote</members>
+        <name>Workflow</name>
+    </types>
+    <types>
+        <members>Quote.Desconto_Acima_de_15</members>
+        <name>ApprovalProcess</name>
+    </types>
+    <types>
+        <members>Enviar_Cotacao_para_Aprovacao</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>NovaTech_Cotacao</members>
+        <name>PermissionSet</name>
+    </types>
+    <types>
+        <members>CotacaoAprovacaoTest</members>
+        <name>ApexClass</name>
+    </types>
+    <version>68.0</version>
+</Package>
