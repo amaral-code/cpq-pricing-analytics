@@ -62,3 +62,11 @@ Margem bruta esperada por cotação, em 12 meses: `P(ganho | desconto) × 12 × 
 1. Histórico: reais cedidos e taxa de ganho por faixa, iguais em SQL e em Python.
 2. Simulação: a faixa ótima plantada dentro do intervalo de bootstrap nos 3 segmentos.
 3. Org: uma cotação acima de 15% entra em aprovação sozinha e não pode ser apresentada antes de aprovada; uma de 15% ou menos não entra.
+
+## Desvios, depois de rodar
+
+1. **A tabela medida antes de decidir tinha as fronteiras erradas.** No cálculo rápido, o negócio com exatamente 5% caiu em "5% a 10%" por arredondamento de ponto flutuante, e 104 negócios com 15% exatos ficaram de fora (397, 600 e 55; soma 1.696). Com o desconto arredondado, o certo é 596, 401 e 159, somando os 1.800. A conclusão não muda: nenhuma faixa ganha mais que a sem desconto. Um teste cobre o caso.
+2. **Critérios 1 e 2 cumpridos.** SQL e Python iguais; a verdade plantada dentro do intervalo nos 3 segmentos. Mas no Grande o intervalo vai de 0% a 30%: o critério passa sem informar nada, e a recomendação não usa o ótimo estimado de 15%.
+3. **Critério 3 cumprido com um caso a mais.** Cotação já apresentada não aceita subir o desconto além do aprovado: a regra de validação dispara no recálculo do resumo e barra o próprio item.
+4. **Fila de aprovação não deu.** A fila do diretor comercial exige um objeto que a cotação não aceita; o aprovador é o usuário do diretor, e o processo fica preso a esta org.
+5. **A org aplica permissão de campo até nas consultas de teste.** O teste Apex atribui o conjunto `NovaTech_Cotacao` a quem roda.
