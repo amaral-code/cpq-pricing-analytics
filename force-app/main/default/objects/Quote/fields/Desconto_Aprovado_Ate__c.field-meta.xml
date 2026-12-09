@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Desconto_Aprovado_Ate__c</fullName>
+    <description>Desconto máximo que o diretor aprovou. Preenchido só pela aprovação; subir o desconto depois exige nova aprovação.</description>
+    <inlineHelpText>Preenchido pela aprovação. Se o desconto subir acima deste valor, a cotação precisa ser aprovada de novo.</inlineHelpText>
+    <label>Desconto aprovado até</label>
+    <precision>5</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <type>Percent</type>
+</CustomField>

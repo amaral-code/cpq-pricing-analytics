@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ApprovalProcess xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <allowRecall>true</allowRecall>
+    <allowedSubmitters>
+        <type>owner</type>
+    </allowedSubmitters>
+    <allowedSubmitters>
+        <submitter>Diretor_Comercial</submitter>
+        <type>role</type>
+    </allowedSubmitters>
+    <approvalPageFields>
+        <field>Name</field>
+        <field>Opportunity</field>
+        <field>Desconto_Maximo__c</field>
+        <field>Subtotal</field>
+        <field>TotalPrice</field>
+        <field>Owner</field>
+    </approvalPageFields>
+    <approvalStep>
+        <allowDelegate>false</allowDelegate>
+        <assignedApprover>
+            <approver>
+                <name>ricardo.teixeira.dir02@novatech-ungeaq.example</name>
+                <type>user</type>
+            </approver>
+            <whenMultipleApprovers>FirstResponse</whenMultipleApprovers>
+        </assignedApprover>
+        <label>Diretor comercial</label>
+        <name>Diretor_Comercial</name>
+    </approvalStep>
+    <description>Cotação com desconto máximo acima de 15% vai para o diretor comercial (projeto 30). O Flow Enviar_Cotacao_para_Aprovacao envia sozinho.</description>
+    <enableMobileDeviceAccess>false</enableMobileDeviceAccess>
+    <entryCriteria>
+        <formula>Desconto_Maximo__c &gt; 0.15</formula>
+    </entryCriteria>
+    <finalApprovalActions>
+        <action>
+            <name>Cotacao_Aprovada</name>
+            <type>FieldUpdate</type>
+        </action>
+        <action>
+            <name>Desconto_Aprovado_Registra</name>
+            <type>FieldUpdate</type>
+        </action>
+    </finalApprovalActions>
+    <finalApprovalRecordLock>false</finalApprovalRecordLock>
+    <finalRejectionActions>
+        <action>
+            <name>Cotacao_Rejeitada</name>
+            <type>FieldUpdate</type>
+        </action>
+    </finalRejectionActions>
+    <finalRejectionRecordLock>false</finalRejectionRecordLock>
+    <initialSubmissionActions>
+        <action>
+            <name>Cotacao_Em_Revisao</name>
+            <type>FieldUpdate</type>
+        </action>
+    </initialSubmissionActions>
+    <label>Desconto acima de 15%</label>
+    <processOrder>1</processOrder>
+    <recallActions>
+        <action>
+            <name>Cotacao_Volta_a_Rascunho</name>
+            <type>FieldUpdate</type>
+        </action>
+    </recallActions>
+    <recordEditability>AdminOnly</recordEditability>
+    <showApprovalHistory>true</showApprovalHistory>
+</ApprovalProcess>

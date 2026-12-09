@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Desconto_Maximo__c</fullName>
+    <description>Maior desconto entre os itens da cotação. Acima de 15%, a cotação vai para aprovação (projeto 30).</description>
+    <inlineHelpText>Maior desconto entre os itens. Acima de 15% exige aprovação do diretor comercial.</inlineHelpText>
+    <label>Desconto máximo</label>
+    <summarizedField>QuoteLineItem.Discount</summarizedField>
+    <summaryForeignKey>QuoteLineItem.QuoteId</summaryForeignKey>
+    <summaryOperation>max</summaryOperation>
+    <type>Summary</type>
+</CustomField>
