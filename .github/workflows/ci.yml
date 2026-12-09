@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: pip install ruff==0.17.6
+      - run: ruff check .
+
+  analise:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+      # refaz histórico e simulação do zero: as entregas commitadas têm de sair iguais
+      - run: python -m cpq relatorio > /dev/null
+      - name: Entregas iguais às do repositório
+        run: git diff --exit-code -- entregas/
+
+  metadados:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - run: npm install --global @salesforce/cli
+      - run: sf project convert source --manifest manifest/package.xml --output-dir mdapi
