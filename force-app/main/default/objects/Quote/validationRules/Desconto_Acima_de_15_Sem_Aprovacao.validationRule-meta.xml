@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Desconto_Acima_de_15_Sem_Aprovacao</fullName>
+    <active>true</active>
+    <description>Cotação com desconto acima de 15% não é apresentada nem aceita sem aprovação que cubra esse desconto.</description>
+    <errorConditionFormula>AND(
+    Desconto_Maximo__c &gt; 0.15,
+    OR(ISPICKVAL(Status, &quot;Apresentado&quot;), ISPICKVAL(Status, &quot;Aceito&quot;)),
+    OR(ISBLANK(Desconto_Aprovado_Ate__c), Desconto_Maximo__c &gt; Desconto_Aprovado_Ate__c)
+)</errorConditionFormula>
+    <errorDisplayField>Status</errorDisplayField>
+    <errorMessage>Desconto acima de 15% precisa da aprovação do diretor comercial antes de apresentar a cotação.</errorMessage>
+</ValidationRule>
