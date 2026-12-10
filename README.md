@@ -74,9 +74,35 @@ Os testes provam na org: até 15%, a cotação é apresentada direto; acima de 1
 Resumo de [`docs/politica-de-descontos.md`](docs/politica-de-descontos.md):
 
 1. **Desconto deixa de ser padrão:** no histórico, ele não comprou ganho.
-2. **Faixa por segmento** (da simulação): PME 20% a 25% com aprovação só acima de 25%; Médio 10% a 15%; Grande até 5%, com teste antes de mudar.
+2. **Faixa por segmento** (da simulação): Médio de 10% a 15%; Grande até 5%. Na PME, a simulação aponta de 20% a 25%, mas **só depois de um teste de preço**: o histórico real não passa de 15%, e as falhas provocadas mostram que a análise erra com confiança ao extrapolar.
 3. **"Concorrente na disputa" obrigatório** na oportunidade: sem ele, qualquer análise do histórico real sai enviesada.
 4. **Teste de preço** num trimestre de cotações PME antes de mudar a política de verdade.
+
+## Falhas provocadas
+
+A simulação usa a mesma forma de curva (logística, reta no desconto) que a análise ajusta. Ela testa o método no caso mais fácil. [`cpq/falhas.py`](cpq/falhas.py) muda o mundo sem avisar a análise ([`entregas/falhas.csv`](entregas/falhas.csv), 300 reamostragens por cenário):
+
+| Cenário | Intervalos que erram a verdade | Pior perda de margem |
+| --- | ---: | ---: |
+| premissas do protocolo (resultado sorteado de novo) | 0 de 3 | 0% |
+| o efeito do desconto para de crescer em 15% | 1 de 3 | 4,8% |
+| o desconto só pesa acima de 10% | 2 de 3 | 5,4% |
+| um quarto das cotações | 1 de 3 | 0,4% |
+| histórico só até 15%, como o real | 0 de 3 | 0,3% |
+| metade dos concorrentes sem registro | 0 de 3 | 0,9% (o Médio cai de 13% para 6%) |
+| **histórico só até 15% e efeito que satura em 15%** | **1 de 3** | **12,8%** |
+
+**O achado:** na última linha, a análise recomenda **23% para a PME, com intervalo de 21% a 24%**. O ótimo verdadeiro é 15%. Com o histórico parando em 15%, a curva reta e a curva que satura descrevem os dados igualmente bem; só divergem onde não há dado. Por isso a recomendação para a PME agora depende de um teste de preço, e um teste no CI segura esse resultado.
+
+## Limites
+
+- **A parte 2 vale o que valem as premissas.** Com a forma da curva errada, o intervalo de confiança fica estreito e errado: 5 dos 21 intervalos nas falhas provocadas não cobrem a verdade.
+- **O histórico não tem desconto acima de 15% nem custo.** Ele não responde sobre margem, e qualquer recomendação acima de 15% é extrapolação.
+- **O segmento Grande tem 384 cotações.** O dado não decide, e a recomendação de até 5% é prudência.
+- **A regra de aprovação não foi exercitada com dado real:** nenhuma das 94 cotações passa de 15%. Os testes Apex provam a regra com cotações criadas no teste.
+- **O aprovador é o usuário do diretor nesta org.** Não há fila (desvio 4).
+
+O que fazer com a política e com o processo na org está no [runbook](docs/runbook.md).
 
 ## Como rodar
 
@@ -111,6 +137,21 @@ A quoting process in Salesforce (products, price books, quotes and approval for 
 **Simulation (hypothesis):** 6,000 quotes on real accounts and product mixes, with assumptions written before the analysis. The analysis recovers the planted optimum: SMB **23%** (CI 22 to 24%, truth 23%), Mid-market **16%** (CI 8 to 21%, truth 13%); Enterprise is inconclusive with 384 quotes (CI 0 to 30%). Ignoring the competitor variable biases the discount effect down and recommends **1%** for Mid-market instead of 16%. A segment policy would add **R$ 1.23M per year** in expected gross margin (+4.9%); a flat 15% cap leaves R$ 285k per year on the table.
 
 **Salesforce:** 4 of 4 Apex tests prove the process in the org (auto-submit above 15%, "Presented" blocked without approval, re-blocked if the discount rises after approval). 94 quotes for the open opportunities, 175 lines, R$ 71k/year in discount, 0 sent to approval.
+
+## Provoked failures and limits
+
+The simulation uses the same curve shape the analysis fits, so it tests the method in the easiest case. [`cpq/falhas.py`](cpq/falhas.py) changes the true response without telling the analysis.
+
+- **The worst case matches the real history.** No discount above 15% has been observed, and the true effect stops growing at 15%. The analysis then recommends **23% for SMB, with a tight CI from 21% to 24%**, while the true optimum is 15%. Following it loses **12.8%** of the segment's expected margin.
+- **Overall, 5 of the 21 intervals miss the truth** when the curve shape is wrong or the data is small.
+
+The SMB recommendation above 15% therefore now waits for a randomized price test. That result is pinned by a test in CI.
+
+Other limits:
+- Enterprise is inconclusive with 384 quotes.
+- The approval rule has not been exercised on real quotes, because none of the 94 goes above 15%.
+
+See the [runbook](docs/runbook.md).
 
 ## Tech
 

@@ -57,6 +57,18 @@ Margem bruta esperada por cotação, em 12 meses: `P(ganho | desconto) × 12 × 
 | Flow | envia sozinho para aprovação quando a cotação passa de 15% |
 | Regra de validação | cotação acima de 15% não vira "Apresentada" nem "Aceita" sem aprovação |
 
+## Alternativas consideradas
+
+Acrescentado na revisão de 10/12/2026. As escolhas não mudaram; o que faltava era o registro do que foi descartado e do que cada escolha custa.
+
+| Decisão | Escolhida | Descartada | Por quê | Custo da escolha |
+| --- | --- | --- | --- | --- |
+| Como responder sobre margem | simulação com premissas escritas antes | mudar o gerador para o desconto ter efeito; só o histórico | mudar o gerador quebraria os outros 20 projetos; o histórico não tem custo nem desconto acima de 15% | a resposta vale o que valem as premissas: ver as falhas provocadas (desvio 6) |
+| Modelo da chance de ganhar | logística com desconto em reta | curva flexível (spline, GAM); árvore | 3 parâmetros por segmento e intervalo por bootstrap, explicáveis a quem aprova a política | a forma é imposta: fora do intervalo observado, o modelo extrapola a reta |
+| Métrica | margem bruta esperada em 12 meses | taxa de ganho; receita | taxa de ganho leva a dar desconto demais; receita ignora o custo do Suporte Premium | precisa de custo por produto, que é premissa (35% a 82% de margem) |
+| Incerteza | bootstrap do ótimo | intervalo dos coeficientes | o que se decide é o desconto, e não o β | 1.000 ajustes por segmento: o relatório leva cerca de 1 minuto |
+| Aprovação na org | processo de aprovação + Flow + regra de validação | Salesforce CPQ (pacote pago); só regra de validação | a org Developer Edition não tem CPQ; só a regra barraria sem encaminhar | o aprovador é um usuário, sem fila (desvio 4) |
+
 ## Critérios de acerto
 
 1. Histórico: reais cedidos e taxa de ganho por faixa, iguais em SQL e em Python.
@@ -70,3 +82,4 @@ Margem bruta esperada por cotação, em 12 meses: `P(ganho | desconto) × 12 × 
 3. **Critério 3 cumprido com um caso a mais.** Cotação já apresentada não aceita subir o desconto além do aprovado: a regra de validação dispara no recálculo do resumo e barra o próprio item.
 4. **Fila de aprovação não deu.** A fila do diretor comercial exige um objeto que a cotação não aceita; o aprovador é o usuário do diretor, e o processo fica preso a esta org.
 5. **A org aplica permissão de campo até nas consultas de teste.** O teste Apex atribui o conjunto `NovaTech_Cotacao` a quem roda.
+6. **Falhas provocadas mudaram a recomendação da PME (revisão de 10/12/2026).** A simulação usa a mesma forma de curva que a análise, então o critério 2 testava o caso fácil. `cpq/falhas.py` muda a verdade em 6 cenários, com 300 reamostragens cada. 5 dos 21 intervalos erraram a verdade. O pior caso é o que mais parece o real: histórico até 15% e um efeito que satura em 15%. Nele a análise manda 23% para a PME, com intervalo de 21% a 24%, e perde 12,8% da margem. A recomendação de 20% a 25% para a PME passou a depender do teste de preço.

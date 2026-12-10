@@ -20,13 +20,15 @@ Com as premissas de [`simulacao.md`](simulacao.md), a análise recuperou o desco
 | Médio | 16% | 8% a 21% | 11% a 22% | 13% |
 | Grande | 15% | 0% a 30% | 8% a 21% | 0% |
 
-**Recomendação 2, por segmento:**
+**Recomendação 2, por segmento** (revista em 10/12/2026, depois das falhas provocadas):
 
 | Segmento | Faixa | Aprovação |
 | --- | --- | --- |
-| PME | 20% a 25% | só acima de 25% |
+| PME | até 15% hoje; **20% a 25% só depois do teste de preço** (seção 4) | acima de 15%, como hoje, até o teste responder |
 | Médio | 10% a 15% | acima de 15%, como hoje |
 | Grande | até 5% | acima de 15%, como hoje; e um teste controlado antes de mudar |
+
+**Por que a PME não vai direto para 20% a 25%.** O histórico real não tem nenhum desconto acima de 15%. Qualquer número acima disso é extrapolação da forma da curva, e o dado não diz qual é a forma. Nas [falhas provocadas](../entregas/falhas.csv), com o histórico só até 15% e um efeito que para de crescer em 15%, a análise recomenda 23% com intervalo de 21% a 24%, estreito e errado. O ótimo verdadeiro é 15%, e seguir a análise perde 12,8% da margem esperada da PME.
 
 Grande tem 384 cotações: o intervalo cobre a grade inteira, e o dado não decide. A faixa de até 5% é prudência, não resultado.
 
@@ -40,4 +42,4 @@ Sem saber se havia concorrente, a mesma análise recomenda **1% no Médio** em v
 
 ## 4. Antes de mudar a política de verdade
 
-Os números da parte 2 vêm de premissas. Para medir a resposta real ao desconto: sortear a faixa de desconto em uma parte das cotações PME por um trimestre (um teste de preço) e repetir esta análise com o resultado.
+Os números da parte 2 vêm de premissas. Para medir a resposta real ao desconto: sortear a faixa de desconto (15%, 20% ou 25%) em uma parte das cotações PME por um trimestre (um teste de preço) e repetir esta análise com o resultado. O sorteio resolve as duas falhas que a análise não consegue resolver sozinha: a falta de dado acima de 15% e o concorrente que puxa o desconto.

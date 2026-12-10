@@ -29,6 +29,7 @@ jobs:
       - run: pytest -q
       # refaz histórico e simulação do zero: as entregas commitadas têm de sair iguais
       - run: python -m cpq relatorio > /dev/null
+      - run: python -m cpq falhas > /dev/null
       - name: Entregas iguais às do repositório
         run: git diff --exit-code -- entregas/
 
