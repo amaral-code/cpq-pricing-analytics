@@ -76,3 +76,14 @@ def test_politica_sem_alvo_nao_muda_nada(q):
 def test_faixa_contem_o_otimo():
     m = np.array([1.0, 2.0, 3.0, 2.99] + [0.0] * (len(S.GRADE) - 4))
     assert A.faixa(m) == (0.02, 0.03)
+
+
+def test_curva_errada_e_extrapolacao_enganam_a_analise(monkeypatch):
+    """O achado das falhas provocadas: com histórico até 15% e efeito que satura, a PME recebe um ótimo
+    acima de 15% com intervalo estreito, e a verdade fica fora dele."""
+    from cpq import falhas as F
+    monkeypatch.setattr(F, "REAMOSTRAGENS", 60)
+    r = F.cenario("x", teto_observado=0.15, forma="satura").set_index("segmento").loc["PME"]
+    assert r.otimo_verdadeiro == 0.15
+    assert r.otimo_estimado > 0.20 and not r.verdade_no_ic
+    assert r.margem_perdida_pct > 10

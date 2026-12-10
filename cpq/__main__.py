@@ -1,4 +1,4 @@
-"""python -m cpq relatorio | historico | simulacao | crm"""
+"""python -m cpq relatorio | historico | simulacao | falhas | crm"""
 import json
 import sys
 from pathlib import Path
@@ -65,6 +65,12 @@ def main(args: list[str]):
         out["historico"] = historico()
     if cmd in ("relatorio", "simulacao"):
         out["simulacao"] = simulacao()
+    if cmd == "falhas":
+        from . import falhas
+        f = falhas.todos()
+        _csv(f, "falhas.csv")
+        print(f.to_string(index=False))
+        return
     if cmd == "crm":
         from . import crm
         out["crm"] = crm.carregar(args[1] if len(args) > 1 else "novatech")
