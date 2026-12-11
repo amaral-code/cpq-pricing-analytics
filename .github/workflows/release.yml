@@ -1,0 +1,43 @@
+name: release
+
+# CD: cada tag vX.Y.Z refaz a análise do zero, confere que as entregas saem iguais e publica entregas, metadados e docs.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - run: pip install -r requirements.txt ruff==0.17.6
+      - run: ruff check . && pytest -q
+      - run: python -m cpq relatorio > /dev/null && python -m cpq falhas > /dev/null
+      - run: git diff --exit-code -- entregas/
+      - run: npm install --global @salesforce/cli
+      - run: sf project convert source --manifest manifest/package.xml --output-dir mdapi
+      - run: |
+          zip -qr entregas.zip entregas
+          zip -qr imagens.zip imagens
+          zip -qr salesforce.zip force-app manifest sfdx-project.json scripts
+          zip -qr mdapi.zip mdapi
+      - name: Publicar a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          arquivos="entregas.zip imagens.zip salesforce.zip mdapi.zip sql/historico.sql docs/politica-de-descontos.md docs/simulacao.md docs/decisoes.md docs/runbook.md"
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" $arquivos --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" $arquivos --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+          fi
