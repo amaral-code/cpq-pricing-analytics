@@ -1,10 +1,41 @@
 # Cotação, desconto e margem: CPQ no Salesforce + análise de preço · NovaTech
 
-[![CI](https://github.com/amaral-code/cpq-pricing-analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/amaral-code/cpq-pricing-analytics/actions/workflows/ci.yml)
+[![CI](https://github.com/amaral-code/cpq-pricing-analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/amaral-code/cpq-pricing-analytics/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/amaral-code/cpq-pricing-analytics)](https://github.com/amaral-code/cpq-pricing-analytics/releases)
 
-[English below](#english)
+[English](README.en.md)
 
 Um processo de cotação no Salesforce (produtos, tabelas de preço, cotações e aprovação de desconto acima de 15%) e a análise que responde: quanto desconto a NovaTech dá, o que ele compra em taxa de ganho, o que custa em margem e qual a faixa ideal por segmento. Os dados vêm do [gerador](https://github.com/amaral-code/novatech-data-generator) (projeto 01) e a org é a do [CRM](https://github.com/amaral-code/crm-sales-cloud-b2b) (projeto 02); a NovaTech é fictícia. É o projeto 30 da série.
+
+## Como explicar em 1 minuto
+
+1. **Problema:** o vendedor dá desconto sem regra, ninguém aprova desconto alto, e ninguém sabe se o desconto ajuda a fechar ou só tira margem.
+2. **Decisão:** duas partes separadas. O histórico responde o que aconteceu; uma simulação com premissas escritas antes responde sobre margem, que o histórico não tem. Na org, aprovação acima de 15% sem o CPQ pago. Alternativas e custo em [docs/decisoes.md](docs/decisoes.md).
+3. **Engenharia:** SQL (DuckDB) e Python com a mesma tabela, conferido em teste; regressão logística com intervalo por bootstrap; Flow, processo de aprovação, regra de validação e 4 testes Apex na org; o CI refaz as entregas do zero e exige que saiam iguais.
+4. **Prova:** R$ 630,6 mil por ano cedidos sem efeito no ganho (fator 0,91, IC 0,74 a 1,13); a análise recupera o ótimo plantado (PME 23%, verdade 23%); 94 cotações reais na org.
+5. **O que deu errado:** com o histórico parando em 15% e um efeito que satura, a análise manda 23% para a PME com um intervalo estreito, e o ótimo é 15%: perde 12,8% da margem. Por isso a PME acima de 15% depende de um teste de preço.
+
+## Onde ele entra
+
+```mermaid
+flowchart LR
+    G["01 gerador<br/>1.800 negócios fechados"] --> H["histórico<br/>SQL e Python"]
+    G --> S["simulação<br/>6.000 cotações"]
+    H --> P["política de descontos"]
+    S --> P
+    P --> O["org do 02<br/>cotação, Flow e aprovação"]
+    O --> C["94 cotações<br/>das oportunidades abertas"]
+```
+
+## O que rodou e onde
+
+| Peça | Ferramenta | Onde roda | Por quê |
+| --- | --- | --- | --- |
+| Histórico | DuckDB (SQL) e pandas | local e CI | a mesma tabela por dois caminhos |
+| Modelo | statsmodels, logística e bootstrap de 1.000 | local e CI | 3 parâmetros por segmento, explicáveis |
+| Simulação | Python, com premissas em [docs/simulacao.md](docs/simulacao.md) | local e CI | o histórico não tem custo nem desconto acima de 15% |
+| Processo | Quotes, Price Books, Approval Process, Flow e Apex | org Developer Edition do projeto 02 | o CPQ pago não existe nessa org |
+| Carga | `python -m cpq crm` | contra a org | idempotente |
+| CI/CD | GitHub Actions | ruff, testes, entregas iguais, metadados convertidos e deploy de teste | |
 
 ## Problema
 
@@ -94,6 +125,16 @@ A simulação usa a mesma forma de curva (logística, reta no desconto) que a an
 
 **O achado:** na última linha, a análise recomenda **23% para a PME, com intervalo de 21% a 24%**. O ótimo verdadeiro é 15%. Com o histórico parando em 15%, a curva reta e a curva que satura descrevem os dados igualmente bem; só divergem onde não há dado. Por isso a recomendação para a PME agora depende de um teste de preço, e um teste no CI segura esse resultado.
 
+## Falhas e achados
+
+| O que aconteceu | Como apareceu | O que mudou |
+| --- | --- | --- |
+| O desconto não comprou ganho no histórico | regressão com segmento e tipo fixos | o histórico não responde sobre margem; entrou a simulação |
+| Sem a variável do concorrente, o Médio sai com 1% em vez de 16% | análise sem a variável | "concorrente na disputa" obrigatório na oportunidade |
+| Histórico até 15% e efeito que satura: PME 23% com IC 21% a 24%, verdade 15% | falhas provocadas; teste commitado antes do conserto da recomendação ([`5a090f7`](https://github.com/amaral-code/cpq-pricing-analytics/commit/5a090f7)) | PME acima de 15% só depois de teste de preço |
+| O resumo dava números diferentes no Linux e no Windows | CI | 6 casas decimais |
+| Nenhuma das 94 cotações reais passa de 15% | carga na org | a regra é provada só pelos testes Apex |
+
 ## Limites
 
 - **A parte 2 vale o que valem as premissas.** Com a forma da curva errada, o intervalo de confiança fica estreito e errado: 5 dos 21 intervalos nas falhas provocadas não cobrem a verdade.
@@ -109,7 +150,7 @@ O que fazer com a política e com o processo na org está no [runbook](docs/runb
 ```bash
 python -m venv .venv && .venv/Scripts/pip install -r requirements.txt   # Linux/macOS: .venv/bin/pip
 python -m cpq relatorio        # histórico + simulação: entregas/ e imagens/
-pytest -q                      # 11 testes
+pytest -q                      # 12 testes
 sf project deploy start --manifest manifest/package.xml --target-org novatech \
   --test-level RunSpecifiedTests --tests CotacaoAprovacaoTest
 sf apex run -f scripts/apex/tabelas_de_preco.apex -o novatech
@@ -118,41 +159,19 @@ python -m cpq crm novatech     # cotações das oportunidades em aberto (idempot
 
 O aprovador no processo de aprovação é o usuário do diretor comercial da org do projeto 02; em outra org, troque o nome de usuário no arquivo do processo.
 
+## CI/CD
+
+| Workflow | Quando | O que faz |
+| --- | --- | --- |
+| CI | push e pull request | ruff, 12 testes, histórico, simulação e falhas refeitos do zero e iguais aos commitados, metadados convertidos |
+| Deploy na org | push que mexe em metadado; manual | deploy de teste com os 4 testes Apex; implantar é manual (precisa do secret `SF_AUTH_URL`) |
+| release | tag `v*` | refaz tudo e publica entregas, imagens, metadados (source e mdapi), SQL e docs |
+| Dependabot | todo mês | actions e pip |
+
 ## Tecnologias
 
 Salesforce (Products, Price Books, Quotes, Approval Process, Flow, Apex) · Python · pandas · statsmodels · DuckDB (SQL) · matplotlib · pytest · GitHub Actions
 
----
+## Licença
 
-<a id="english"></a>
-
-# Quotes, discounts and margin: Salesforce CPQ + pricing analysis · NovaTech
-
-A quoting process in Salesforce (products, price books, quotes and approval for discounts above 15%) and the analysis behind it: how much discount NovaTech gives, what it buys in win rate, what it costs in margin, and the best discount band per segment. Data from the [generator](https://github.com/amaral-code/novatech-data-generator) (project 01); same org as the [CRM](https://github.com/amaral-code/crm-sales-cloud-b2b) (project 02). NovaTech is fictional. Project 30 of the series.
-
-## Result
-
-**History (fact about the data):** R$ 630.6k per year given away in 63% of 699 won deals (3.8% of list price). Holding segment and deal type, 10 more points of discount change the odds of winning by **0.91 (CI 0.74 to 1.13)**: no effect. In the generator, discount is drawn after the outcome, never above 15%, and there is no cost, so history cannot answer the margin question.
-
-**Simulation (hypothesis):** 6,000 quotes on real accounts and product mixes, with assumptions written before the analysis. The analysis recovers the planted optimum: SMB **23%** (CI 22 to 24%, truth 23%), Mid-market **16%** (CI 8 to 21%, truth 13%); Enterprise is inconclusive with 384 quotes (CI 0 to 30%). Ignoring the competitor variable biases the discount effect down and recommends **1%** for Mid-market instead of 16%. A segment policy would add **R$ 1.23M per year** in expected gross margin (+4.9%); a flat 15% cap leaves R$ 285k per year on the table.
-
-**Salesforce:** 4 of 4 Apex tests prove the process in the org (auto-submit above 15%, "Presented" blocked without approval, re-blocked if the discount rises after approval). 94 quotes for the open opportunities, 175 lines, R$ 71k/year in discount, 0 sent to approval.
-
-## Provoked failures and limits
-
-The simulation uses the same curve shape the analysis fits, so it tests the method in the easiest case. [`cpq/falhas.py`](cpq/falhas.py) changes the true response without telling the analysis.
-
-- **The worst case matches the real history.** No discount above 15% has been observed, and the true effect stops growing at 15%. The analysis then recommends **23% for SMB, with a tight CI from 21% to 24%**, while the true optimum is 15%. Following it loses **12.8%** of the segment's expected margin.
-- **Overall, 5 of the 21 intervals miss the truth** when the curve shape is wrong or the data is small.
-
-The SMB recommendation above 15% therefore now waits for a randomized price test. That result is pinned by a test in CI.
-
-Other limits:
-- Enterprise is inconclusive with 384 quotes.
-- The approval rule has not been exercised on real quotes, because none of the 94 goes above 15%.
-
-See the [runbook](docs/runbook.md).
-
-## Tech
-
-Salesforce (Products, Price Books, Quotes, Approval Process, Flow, Apex) · Python · pandas · statsmodels · DuckDB · matplotlib · pytest · GitHub Actions
+MIT
